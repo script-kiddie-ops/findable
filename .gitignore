@@ -1,0 +1,17 @@
+# Transcripts. The whole directory stays on the machine. ADR-0034.
+/docs/conversations
+/docs/human_notes
+
+# Process secrets. ADR-0013. .env.example stays trackable.
+.env
+.env.*
+!.env.example
+
+# Literals for scripts/check-sensitive.sh. ADR-0034.
+.sensitive-denylist
+
+# Live Cursor MCP config. ADR-0016, ADR-0039. The example stays trackable.
+.cursor/mcp.json
+
+# Empty local folder. This Cursor window still expects it. Not part of the tree.
+/Plan

@@ -1,0 +1,4 @@
+# Copy this file to .sensitive-denylist and replace the example.
+# One literal per line. The working file is not published. ADR-0034.
+# A line shorter than 3 characters is ignored. A line starting with # is a comment.
+EXAMPLE-PERSONAL-STRING

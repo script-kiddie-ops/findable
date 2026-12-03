@@ -1,0 +1,4 @@
+# Human scratch under the documentation tree. Not requirements.
+# The same rule lives in docs/.cursorignore for a workspace rooted at docs.
+# docs/conversations/private
+# docs/human_notes/conversations/private

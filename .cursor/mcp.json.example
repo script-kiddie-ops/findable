@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "semgrep": {
+      "command": "semgrep",
+      "args": ["mcp"]
+    },
+    "snyk": {
+      "command": "bash",
+      "args": ["scripts/mcp-snyk.sh"],
+      "env": {
+        "SNYK_MCP_PROFILE": "lite"
+      }
+    }
+  }
+}
