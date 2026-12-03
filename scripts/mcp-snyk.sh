@@ -3,7 +3,9 @@
 # The MCP environment sets SNYK_MCP_PROFILE=lite. This script does not set a token.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+# The agent daemon starts this file with a cwd outside the repository.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+root=$(git -C "$here" rev-parse --show-toplevel)
 cd "$root"
 
 if ! command -v snyk >/dev/null 2>&1; then
