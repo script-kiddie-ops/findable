@@ -1,0 +1,87 @@
+[project]
+name = "findable"
+version = "0.0.0"
+description = "Findable household graph bot"
+readme = "README.en.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiogram>=3.33,<4",
+    "fastembed>=0.9,<0.10",
+    "openai>=1.55",
+    "pydantic>=2.10",
+    "pyyaml>=6.0",
+    "sqlite-vec==0.1.9",
+]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.8.0",
+    "hadolint-py>=2.15.1.3",
+    "import-linter>=2.17",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "types-PyYAML>=6.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/tests/test_drafts.py" = ["E501", "F841"]
+"app/tests/test_retire_restore_validity.py" = ["E501"]
+"app/tests/test_telegram.py" = ["E501", "F841"]
+"app/tests/test_routing_ai_model.py" = ["E501"]
+"app/tests/test_composition_runtime.py" = ["E501"]
+"app/findable/retire_restore.py" = ["E501"]
+"app/findable/drafts.py" = ["E501", "SIM102"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["app/findable"]
+mypy_path = "app"
+
+[[tool.mypy.overrides]]
+module = "sqlite_vec"
+ignore_missing_imports = true
+
+
+[tool.pytest.ini_options]
+pythonpath = ["app"]
+testpaths = ["app/tests"]
+asyncio_mode = "auto"
+
+[tool.bandit]
+exclude_dirs = ["app/tests"]
+
+[tool.importlinter]
+root_package = "findable"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only store imports sqlite3"
+type = "forbidden"
+source_modules = [
+    "findable.config",
+    "findable.coverage",
+    "findable.drafts",
+    "findable.embeddings",
+    "findable.health",
+    "findable.main",
+    "findable.retire_restore",
+    "findable.router_ai",
+    "findable.telegram",
+    "findable.validity",
+    "findable.writer",
+]
+forbidden_modules = [
+    "sqlite3",
+]
+allow_indirect_imports = true

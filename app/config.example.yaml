@@ -1,0 +1,7 @@
+routing_ai_model: example-model
+base_url: https://router.example/v1
+database_path: /data/findable.sqlite
+allowed_chat_ids:
+  - 100000001
+household_timezone: Europe/Moscow
+interface_language: ru

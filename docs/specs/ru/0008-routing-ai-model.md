@@ -2,6 +2,7 @@
 
 - Статус: принято, 2026-11-30. Эта приёмка не заполняет `app/`. Исполнитель ждёт, пока слайс 7 будет готов. Запускает его оркестратор.
 - Правка: 2026-12-02. Неудачный разбор, недоступная routing AI model, `over_cap` и пустой список пишут фразу в outbox. Этот слайс читает `writes_event` и `in_router_schema`.
+- Правка: 2026-12-03. Новый модуль этого слайса входит в контракт `import-linter` ([ADR-0043](../../adr/ru/0043-gates-that-join-later.md)).
 - Источники: прямой конвейер [ADR-0003](../../adr/ru/0003-deterministic-pipeline.md), граница routing AI model [ADR-0018](../../adr/ru/0018-replies-and-router-boundary.md), фраза системного текста в [ADR-0019](../../adr/ru/0019-word-coverage.md), `cancel` в схеме [ADR-0023](../../adr/ru/0023-cancel-command.md), предпочтение [ADR-0025](../../adr/ru/0025-routing-model-preference.md), синонимы запроса [ADR-0037](../../adr/ru/0037-find-expands-the-set.md), список command в [онтологии](../../general/ru/ontology.md), объект command в [схеме](../../general/ru/schema.md), строка клиента в [стеке](../../general/ru/stack.md).
 - Проверки, когда появится дерево приложения: [ADR-0016](../../adr/ru/0016-agent-workspace.md). Этот файл сканер не добавляет.
 
@@ -96,4 +97,4 @@ Pytest, временный файл, локальный подставной с�
 
 ## Контур безопасности
 
-Когда этот слайс реализован в дереве приложения, изменение не готово, пока не выполнена локальная command из ADR-0016: `ruff`, `mypy` strict, `pytest` по временной базе, `bandit` на среднем уровне, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Этот репозиторий проектной документации второй сканер не заводит. Command не нужен токен, Telegram или живая AI model.
+Когда этот слайс реализован в дереве приложения, изменение не готово, пока не выполнена локальная command из ADR-0016: `ruff`, `mypy` strict, `pytest` по временной базе, `bandit` на среднем уровне, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Этот репозиторий проектной документации второй сканер не заводит. Command не нужен токен, Telegram или живая AI model. Модуль, который добавляет этот слайс, входит в контракт `import-linter` из [ADR-0043](../../adr/ru/0043-gates-that-join-later.md). `hadolint` в эту command не входит.

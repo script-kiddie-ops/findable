@@ -15,3 +15,12 @@
 
 # Empty local folder. This Cursor window still expects it. Not part of the tree.
 /Plan
+
+# Local Python tooling. Bytecode was staged once; it does not belong in the tree.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/

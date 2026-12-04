@@ -474,7 +474,7 @@ Projection предков по `placed-in`, включая шаг «диск →
 |---|---|---|
 | `PRIMARY KEY` | `id` | |
 | `FOREIGN KEY` | `chat_id` → `chats.id` | |
-| `FOREIGN KEY` | `draft_id` → `drafts.id` | |
+| `invariant` | `draft_id` | Скрипт не объявляет `REFERENCES`. SQLite не умеет объявить оба конца цикла с `drafts.current_outbox_id` в одном скрипте. Приложение всё равно хранит id черновика |
 | `UNIQUE` | `chat_id`, `sent_telegram_message_id` где идентификатор отправки задан | Одна принятая отправка не записывается дважды. Пустые `sent_telegram_message_id` друг друга не занимают |
 | `CHECK` | `kind` | `notify` |
 

@@ -1,6 +1,8 @@
 # Slice 9. Composition and runtime
 
 - Status: accepted, 2026-12-02. This acceptance does not fill `app/`. The executor waits until slice 8 is done. The orchestrator starts it.
+- Revision: 2026-12-03. This slice adds `hadolint` on `Dockerfile` ([ADR-0043](../../adr/en/0043-gates-that-join-later.md)).
+- Revision: 2026-12-04. `hadolint` is `uv run hadolint app/Dockerfile`. Two named Snyk findings do not fail this slice ([ADR-0016](../../adr/en/0016-agent-workspace.md)).
 - Sources: the process in the [stack](../../general/en/stack.md), secrets [ADR-0013](../../adr/en/0013-process-secrets.md), the channel [ADR-0014](../../adr/en/0014-telegram-channel.md), runtime [ADR-0015](../../adr/en/0015-runtime-and-stack.md), one repository [ADR-0034](../../adr/en/0034-one-repository.md), the outbox limit [ADR-0042](../../adr/en/0042-outbox-retry-limit.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -10,7 +12,7 @@ The test does not open a socket to Telegram or to a routing AI model. Transport 
 
 ## In this slice
 
-1. `main` is the composition root from the stack. It reads the non-secret YAML through `config` and the secret files from `/run/secrets`. It starts three tasks: long polling, outbox delivery, and the validity scheduler. It stops them on shutdown.
+1. `main` is the composition root from the stack. It reads the non-secret YAML through `config` and the secret files from `/run/secrets`. It starts three tasks: long polling, outbox delivery, and the validity scheduler. It stops them on shutdown. The scheduler receives the household `interface_language`. Slice 5's `expire_due(now)` used `ru` because this setting was not loaded yet.
 2. One queue hands work to the writer. The loop does not call `sqlite3`. One thread writes the file. `foreign_keys` and WAL are on.
 3. `health` opens the database file and checks that `schema_meta.ontology_revision` equals the revision this build expects. It does not call Telegram and does not call a routing AI model. A routing AI model that is down does not fail the check.
 4. The file names are `Dockerfile` and `docker-compose.yml` at the application tree. The Compose file has the application service and the Litestream service under profile `s3`, as the stack describes. The application publishes no ports.
@@ -46,4 +48,4 @@ Pytest, temporary file, stand-ins, no external host.
 
 ## Safety plane
 
-When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model.
+When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model. This slice adds `hadolint` on `Dockerfile`, run as `uv run hadolint app/Dockerfile` from the dev dependency `hadolint-py` ([ADR-0043](../../adr/en/0043-gates-that-join-later.md)). New modules from this slice join the `import-linter` contract.

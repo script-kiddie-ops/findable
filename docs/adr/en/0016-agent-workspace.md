@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-22
+- Revision: 2026-12-03. Two later tools and the tools that stay out are [ADR-0043](0043-gates-that-join-later.md). Slices 1–5 run the list below only.
 
 ## Context
 
@@ -20,6 +21,8 @@ One local command is the same before a commit and in CI. It needs no account.
 - `gitleaks` with `--redact`. A clean run means "no known token formats"
 - local `semgrep`. The ruleset lives in the repository; the starting point is `p/python`
 
+Slices 1–5 run that list and do not run `import-linter` or `hadolint`. The slice that first adds a Python module other than `store` adds `import-linter`. Slice 6 adds the `embeddings` module, so that is the expected slice, and the addition does not slip past slice 7. Slice 9 adds `hadolint` on `Dockerfile`. The contract, the rejects, and the install are [ADR-0043](0043-gates-that-join-later.md). A missing binary for either tool does not stop an earlier slice.
+
 Semgrep is available to the agent as a local MCP: command `semgrep`, argument `mcp`. The configuration has no token. The hosted `https://semgrep.dev/api/mcp` is not connected.
 
 The Snyk MCP is started through the wrapper `scripts/mcp-snyk.sh`. The MCP server environment sets `SNYK_MCP_PROFILE=lite` and contains no token. The script changes to the repository root and runs the already installed global CLI as `snyk mcp -t stdio`. If `snyk` is not on `PATH`, the script stops and asks for a one-time `npm install -g snyk@latest`. The wrapper does not substitute a cold `npx`. Once per developer machine, `snyk auth` is run. The CLI of that user stores the session, not a project file and not an `SNYK_TOKEN` variable. The live `.cursor/mcp.json` is not committed. The example is `.cursor/mcp.json.example` ([ADR-0039](0039-missing-gate-tool.md)).
@@ -27,6 +30,8 @@ The Snyk MCP is started through the wrapper `scripts/mcp-snyk.sh`. The MCP serve
 Image analysis is `snyk container`, in CI, once an image exists. It is not in the agent profile. `pip-audit` and `trivy` are not in this set. A Snyk repeat on a clean CI machine does not sign in by itself without a saved session. If CI needs its own secret, that secret is not written into `mcp.json` and does not become a bot-container secret.
 
 `snyk code test` sends source to Snyk for analysis. Only the application tree is scanned. The run does not include `.env`, the database, snapshots, or transcripts. Snyk Code Local Engine is not required.
+
+Slice 9 may still exit 1 when the only open findings are these two, and no others: Path Traversal in `findable/main.py` from the process argument that names the configuration file (`33f6e633-4149-4f7a-8927-b00f317a9894`), and SQL Injection in `findable/main.py` whose reported sink is `sqlite_vec.serialize_float32` (`7d7a1ff4-61ee-4d09-afa2-6d0a267f825c`). The argument is the operator's Compose path. It is rejected unless it is absolute and contains no `..`. The reported sink serializes a float vector. It is not a SQL string built from that path. No Snyk ignore is added, and the rule stays on. Any other finding still fails the slice.
 
 OWASP ZAP is not in this set. The instance has no inbound HTTP, and a proxy is not placed on the path to Telegram or to the routing AI model.
 

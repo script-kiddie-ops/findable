@@ -2,8 +2,12 @@
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 6 is done. The orchestrator starts it.
 - Revision: 2026-12-02. `flush_outbox` waits and stops after eight failures ([ADR-0042](../../adr/en/0042-outbox-retry-limit.md)). An empty list here still waits for slice 8.
+- Revision: 2026-12-03. Slice 2 already added `inbound_messages` and the references. This slice inserts rows and does not add the table.
+- Revision: 2026-12-03. If slice 6 did not add `import-linter`, this slice does ([ADR-0043](../../adr/en/0043-gates-that-join-later.md)).
 - Sources: the channel [ADR-0014](../../adr/en/0014-telegram-channel.md), the outbox [ADR-0007](../../adr/en/0007-outbox-and-scheduler.md), secrets [ADR-0005](../../adr/en/0005-sensitivity-classes.md), the reply thread [ADR-0020](../../adr/en/0020-draft-reply-thread.md), the reply catalog [ADR-0021](../../adr/en/0021-interface-language.md), `chats`, `inbound_messages`, and `outbox` in the [schema](../../general/en/schema.md), the long-polling task in the [stack](../../general/en/stack.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
+
+Slice 2 already added `inbound_messages`. `correlations.opening_message_id` and `events.inbound_message_id` already reference `inbound_messages(id)`. This slice inserts rows. It does not add the table.
 
 The test drives a stand-in transport. `get_updates(offset)` returns updates. `send_message(chat_id, text, reply_to_message_id)` returns a sent message id or fails. Nothing in the test opens a socket, starts the `asyncio` loop, reads a settings file, or calls a routing AI model. `allowed_chat_ids` and `interface_language` arrive as arguments. One connection writes the database.
 
@@ -107,4 +111,4 @@ Pytest, temporary file, stand-in transport, no network. `draft_ttl` is 24.
 
 ## Safety plane
 
-When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model.
+When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model. If `import-linter` is not in the command yet, this slice adds it and includes `telegram` in the contract from [ADR-0043](../../adr/en/0043-gates-that-join-later.md). `hadolint` is not in this command.

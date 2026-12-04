@@ -11,10 +11,10 @@ Read this file, the accepted specification, and that specification's reading pac
 
 1. One slice at a time, in the foreground. The order is [specs/en/README.md](../../specs/en/README.md).
 2. Start the executor only when that specification's status is accepted.
-3. The slice is done when the checks named in the specification pass and the local command in [ADR-0016](../../adr/en/0016-agent-workspace.md) is green, including Snyk on the application tree. The executor's report is not that signal.
+3. The slice is done when the checks named in the specification pass and the local command in [ADR-0016](../../adr/en/0016-agent-workspace.md) is green, including Snyk on the application tree. The executor's report is not that signal. `import-linter` and `hadolint` join that command only in the slices [ADR-0043](../../adr/en/0043-gates-that-join-later.md) names. Slices 1–5 do not run them.
 4. A reviewer finding is nothing until the product owner accepts it. Launch `security-pass` before the Telegram slice. Launch `operator-guide` only when the later-version list takes up the installer guide. A reviewer that only reads runs readonly and does not edit.
 5. An open question stays open.
-6. When a tool named in [ADR-0016](../../adr/en/0016-agent-workspace.md) cannot be run, stop the slice. Do not implement that tool, do not install it, and do not tell the executor to implement or install it. Ask the product owner. The slice continues only once the tool can be run. Config files of the local command inside `app/` still appear with the first code. Those files are not a substitute for a missing tool.
+6. When a tool named in [ADR-0016](../../adr/en/0016-agent-workspace.md) cannot be run, stop the slice. Do not implement that tool, do not install it, and do not tell the executor to implement or install it. Ask the product owner. The slice continues only once the tool can be run. Config files of the local command inside `app/` still appear with the first code. Those files are not a substitute for a missing tool. `hadolint` is `uv run hadolint app/Dockerfile` from the dev dependency `hadolint-py`. It is not a binary on `PATH`.
 
 ## Executor
 

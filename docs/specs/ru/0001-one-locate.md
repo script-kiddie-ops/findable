@@ -2,6 +2,7 @@
 
 - Статус: принято, 2026-11-30. Эта приёмка не заполняет `app/`. Исполнителя запускает оркестратор.
 - Правка: 2026-12-02. Этот слайс создаёт и засевает пять таблиц `catalog_*` и не читает их.
+- Правка: 2026-12-03. Скрипт не создаёт `inbound_messages` и не объявляет ссылки на неё.
 - Источники: прогон 2 и суждения 3 и 4 [онтологии](../../general/ru/ontology.md), [схема](../../general/ru/schema.md), каталог ответов бота [ADR-0021](../../adr/ru/0021-interface-language.md), одна связь [ADR-0028](../../adr/ru/0028-one-placed-in.md), single-writer в [стеке](../../general/ru/stack.md).
 - Проверки, когда появится дерево приложения: [ADR-0016](../../adr/ru/0016-agent-workspace.md). Этот файл не добавляет сканер.
 
@@ -115,7 +116,9 @@ Command несёт `command = locate`, `sensitivity = ordinary`, `relation = pla
 
 Единственный SQL-скрипт получает таблицы, которые пишет этот слайс. Следующие слайсы правят тот же скрипт. `sqlite-vec` этот слайс не грузит. Таблиц FTS и векторов нет.
 
-Таблицы: `schema_meta`, `actors`, `chats`, `correlations`, `events`, `nodes`, `node_aliases`, `edges`, `closure` и пять таблиц каталога `catalog_commands`, `catalog_node_kinds`, `catalog_relations`, `catalog_event_types`, `catalog_sensitivity`.
+Таблицы: `schema_meta`, `actors`, `chats`, `correlations`, `events`, `nodes`, `node_aliases`, `edges`, `closure` и пять таблиц каталога `catalog_commands`, `catalog_node_kinds`, `catalog_relations`, `catalog_event_types`, `catalog_sensitivity`. Таблицы `inbound_messages` нет.
+
+`correlations.opening_message_id` и `events.inbound_message_id` — пустые целые столбцы. Этот слайс оставляет оба пустыми. Скрипт не объявляет `REFERENCES` и не объявляет `FOREIGN KEY` с этих столбцов на `inbound_messages`. SQLite не умеет ссылаться на таблицу, которой в этом скрипте нет. В логической схеме эти ссылки есть. Слайс 2 добавляет таблицу в тот же скрипт и тогда же эти ссылки.
 
 `schema_meta` — одна строка, только столбец `ontology_revision` со значением `2026-11-23`. Столбцов эмбеддинга в скрипте этого слайса нет. Слайс 6 добавляет их на новом файле.
 
@@ -131,7 +134,7 @@ Command несёт `command = locate`, `sensitivity = ordinary`, `relation = pla
 
 - Звать из тестов этого слайса или из `apply_locate` Telegram, сеть или AI model.
 - Хранить текст фразы, секрет или токен.
-- Писать `outbox`, `drafts`, `inbound_messages`, `statements`.
+- Писать `outbox`, `drafts`, `inbound_messages`, `statements`. Создавать таблицу `inbound_messages`.
 - Загружать допустимые коды из таблицы каталога. Списки в коде — закрытые типы. Посев нужен для чтения в слайсе 8.
 - Удалять или обновлять `events`, в том числе чтобы изобразить «уже там».
 - Сливать два узла из-за совпадения canonical name.

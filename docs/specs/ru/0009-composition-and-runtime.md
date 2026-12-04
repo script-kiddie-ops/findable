@@ -1,6 +1,8 @@
 # Слайс 9. Сборка и процесс
 
 - Статус: принято, 2026-12-02. Эта приёмка не заполняет `app/`. Исполнитель ждёт, пока слайс 8 будет готов. Запускает его оркестратор.
+- Правка: 2026-12-03. Этот слайс добавляет `hadolint` на `Dockerfile` ([ADR-0043](../../adr/ru/0043-gates-that-join-later.md)).
+- Правка: 2026-12-04. `hadolint` — это `uv run hadolint app/Dockerfile`. Две названные находки Snyk этот слайс не роняют ([ADR-0016](../../adr/ru/0016-agent-workspace.md)).
 - Источники: процесс в [стеке](../../general/ru/stack.md), секреты [ADR-0013](../../adr/ru/0013-process-secrets.md), канал [ADR-0014](../../adr/ru/0014-telegram-channel.md), runtime [ADR-0015](../../adr/ru/0015-runtime-and-stack.md), один репозиторий [ADR-0034](../../adr/ru/0034-one-repository.md), потолок outbox [ADR-0042](../../adr/ru/0042-outbox-retry-limit.md).
 - Проверки, когда появится дерево приложения: [ADR-0016](../../adr/ru/0016-agent-workspace.md). Этот файл сканер не добавляет.
 
@@ -10,7 +12,7 @@
 
 ## В этом слайсе
 
-1. `main` — composition root из стека. Он читает несекретный YAML через `config` и файлы секретов из `/run/secrets`. Он запускает три задачи: long polling, доставку outbox и планировщик срока. На остановке он их останавливает.
+1. `main` — composition root из стека. Он читает несекретный YAML через `config` и файлы секретов из `/run/secrets`. Он запускает три задачи: long polling, доставку outbox и планировщик срока. На остановке он их останавливает. Планировщик получает домохозяйственный `interface_language`. `expire_due(now)` слайса 5 писал `ru`, потому что эта настройка ещё не читалась.
 2. Одна очередь передаёт работу писателю. Цикл не вызывает `sqlite3`. Файл пишет один поток. Включены `foreign_keys` и WAL.
 3. `health` открывает файл базы и проверяет, что `schema_meta.ontology_revision` равен редакции, которую ждёт эта сборка. Telegram и routing AI model он не вызывает. Недоступная routing AI model проверку не роняет.
 4. Имена файлов — `Dockerfile` и `docker-compose.yml` в дереве приложения. В Compose есть служба приложения и служба Litestream в профиле `s3`, как описано в стеке. Приложение портов не публикует.
@@ -46,4 +48,4 @@ Pytest, временный файл, подставные стороны, ник
 
 ## Контур безопасности
 
-Когда этот слайс будет реализован в дереве приложения, правка не готова, пока не выполнена local command из ADR-0016: `ruff`, строгий `mypy`, `pytest` на временной базе, `bandit` с порогом medium, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Репозиторий проектной документации второй сканер не заводит. Local command не нужны токен, Telegram и живая AI model.
+Когда этот слайс будет реализован в дереве приложения, правка не готова, пока не выполнена local command из ADR-0016: `ruff`, строгий `mypy`, `pytest` на временной базе, `bandit` с порогом medium, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Репозиторий проектной документации второй сканер не заводит. Local command не нужны токен, Telegram и живая AI model. Этот слайс добавляет `hadolint` на `Dockerfile`: `uv run hadolint app/Dockerfile` из dev-зависимости `hadolint-py` ([ADR-0043](../../adr/ru/0043-gates-that-join-later.md)). Новые модули этого слайса входят в контракт `import-linter`.

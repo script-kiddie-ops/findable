@@ -2,8 +2,12 @@
 
 - Статус: принято, 2026-11-30. Эта приёмка не заполняет `app/`. Исполнитель ждёт, пока слайс 6 будет готов. Запускает его оркестратор.
 - Правка: 2026-12-02. `flush_outbox` ждёт и останавливается после восьми неудач ([ADR-0042](../../adr/ru/0042-outbox-retry-limit.md)). Пустой список здесь всё ещё ждёт слайс 8.
+- Правка: 2026-12-03. Слайс 2 уже добавил `inbound_messages` и ссылки. Этот слайс вставляет строки и таблицу не добавляет.
+- Правка: 2026-12-03. Если слайс 6 не добавил `import-linter`, его добавляет этот слайс ([ADR-0043](../../adr/ru/0043-gates-that-join-later.md)).
 - Источники: канал [ADR-0014](../../adr/ru/0014-telegram-channel.md), outbox [ADR-0007](../../adr/ru/0007-outbox-and-scheduler.md), секреты [ADR-0005](../../adr/ru/0005-sensitivity-classes.md), тред ответа [ADR-0020](../../adr/ru/0020-draft-reply-thread.md), каталог ответов [ADR-0021](../../adr/ru/0021-interface-language.md), `chats`, `inbound_messages` и `outbox` в [схеме](../../general/ru/schema.md), задача long polling в [стеке](../../general/ru/stack.md).
 - Проверки, когда появится дерево приложения: [ADR-0016](../../adr/ru/0016-agent-workspace.md). Этот файл сканер не добавляет.
+
+Слайс 2 уже добавил `inbound_messages`. `correlations.opening_message_id` и `events.inbound_message_id` уже ссылаются на `inbound_messages(id)`. Этот слайс вставляет строки. Таблицу он не добавляет.
 
 Тест ведёт подставной транспорт. `get_updates(offset)` возвращает обновления. `send_message(chat_id, text, reply_to_message_id)` возвращает id отправленного сообщения или даёт сбой. Ничто в тесте не открывает сокет, не запускает цикл `asyncio`, не читает файл настроек и не вызывает routing AI model. `allowed_chat_ids` и `interface_language` приходят аргументами. Базу пишет одно соединение.
 
@@ -107,4 +111,4 @@ Pytest, временный файл, подставной транспорт, б
 
 ## Контур безопасности
 
-Когда этот слайс реализован в дереве приложения, изменение не готово, пока не выполнена локальная command из ADR-0016: `ruff`, `mypy` strict, `pytest` по временной базе, `bandit` на среднем уровне, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Этот репозиторий проектной документации второй сканер не заводит. Command не нужен токен, Telegram или живая AI model.
+Когда этот слайс реализован в дереве приложения, изменение не готово, пока не выполнена локальная command из ADR-0016: `ruff`, `mypy` strict, `pytest` по временной базе, `bandit` на среднем уровне, `gitleaks` с `--redact`, локальный Semgrep `p/python` и Snyk по этому дереву. Этот репозиторий проектной документации второй сканер не заводит. Command не нужен токен, Telegram или живая AI model. Если `import-linter` в command ещё нет, этот слайс его добавляет и включает `telegram` в контракт из [ADR-0043](../../adr/ru/0043-gates-that-join-later.md). `hadolint` в эту command не входит.

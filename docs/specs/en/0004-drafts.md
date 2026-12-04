@@ -2,6 +2,7 @@
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 3 is done. The orchestrator starts it.
 - Revision: 2026-12-02. A move of one resolved subject writes `edge_set` with no draft. `parent_conflict` is an ancestor's place. Closure rebuilds the subtree. `heard_alias` is written here when the chosen node did not cover every word.
+- Revision: 2026-12-04. `heard_alias` sits on the event the choice already writes. `outbox.draft_id` has no `REFERENCES` in this script.
 - Sources: the reply thread [ADR-0020](../../adr/en/0020-draft-reply-thread.md), cancel words [ADR-0023](../../adr/en/0023-cancel-command.md), forks in the [ontology](../../general/en/ontology.md) and the [schema](../../general/en/schema.md), reply catalog [ADR-0021](../../adr/en/0021-interface-language.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -100,7 +101,7 @@ A reply to the open question that is itself a fork replaces the waiting outbox, 
 
 ## Database shape in this slice
 
-The script gains `drafts`, `outbox`, and `ops_events`. Later slices edit that same script. This slice writes `ops_events` only for `draft_cancelled` and `draft_expired`.
+The script gains `drafts`, `outbox`, and `ops_events`. Later slices edit that same script. This slice writes `ops_events` only for `draft_cancelled` and `draft_expired`. `drafts.current_outbox_id` references `outbox.id`. `outbox.draft_id` is a nullable integer and this script does not declare `REFERENCES` from it: SQLite cannot declare both ends of that cycle in one script. The application still stores the draft id there.
 
 `PRAGMA foreign_keys = ON` and WAL. `events` stays append-only.
 
@@ -122,7 +123,7 @@ Pytest, temporary file, no network. `draft_ttl` is 24. `command_cap` is 5.
 1. Two active nodes named `красная монтировка` under different parents. A `lookup` `assert` opens `which_node`, writes no `statement_set`, and returns both candidates, the note `24 часа`, and the English note `24 hours`. The shared name does not select a candidate. After `mark_question_delivered`, choice `candidate` with one id writes one `statement_set`, status `resolved`, and the recorded reply. The sender of the reply is `actor_id` on that event.
 2. A wholly new chain `участок` → `сарай` and leaf `лопата` opens `confirm_chain` and writes no node. The word `да` as the whole reply writes the three nodes and two edges. `нет` leaves the draft `open` and is `not_in_slice`.
 3. `personal` assert for a new `тётя Лена`, predicate `день рождения`, value `3 марта`, opens `confirm_personal`. Choice `yes` writes the person and the statement, no edge. A secret in the same opening utterance is absent from `payload_json` and from the question.
-4. A node with an active child: `retire` opens `retire_children` and writes no `node_retired`. The whole reply `вместе` leaves the draft `open` and is `not_in_slice`.
+4. A node with an active child: `retire` opens `retire_children` and writes no `node_retired`. The whole reply `вместе` leaves the draft `open` and is `not_in_slice`. Slice 5 applies that reply.
 5. A message that is not a reply runs on its own and leaves the draft `open`.
 6. The whole reply `отмена`, and a separate reply that is the command `cancel`, each set `cancelled`, write `draft_cancelled`, and do not remove the prefix events. A `cancel` that is not a reply returns `Отменять нечего.` and does not change a draft.
 7. `expire_drafts` after `expires_at` sets `expired`, writes `draft_expired`, and returns no sentence. A later reply to that question returns the stale-thread row and writes no household event.
@@ -130,6 +131,8 @@ Pytest, temporary file, no network. `draft_ttl` is 24. `command_cap` is 5.
 9. Update and delete on `events` abort.
 10. One active `красная монтировка` in `погреб`, and its child `насадка`. A `lookup` `locate` onto one node `гараж` writes one `edge_set`, opens no draft, and the closure of `насадка` includes `гараж`. The same locate with the new parent `насадка` is `rejected` with `cycle` and writes nothing.
 11. Active `корпус` whose parent is `кладовка`, and active place `кабинет`. A `lookup` `locate` of a new `диск` whose parent is `корпус`, with `кабинет` named as the parent's place, opens `parent_conflict`, writes no event, and the question names `корпус`. Choice `move` writes the chassis edge and the disk in one transaction.
+12. Two active nodes named `красная монтировка`. A `lookup` `assert` whose spoken name is `красная фомка` opens `which_node`. Choice `candidate` with one id writes one `statement_set` whose `heard_alias` is `красная фомка`, and one `node_aliases` row `source = heard`. That call writes no `alias_added`.
+13. Those two nodes sit in `погреб` and `гараж`. Active place `дача`. A `lookup` `locate` of `красная фомка` into `дача` opens `which_node`. Choice `candidate` of the node in `погреб` writes one `edge_set` whose `heard_alias` is `красная фомка`, and one `node_aliases` row `source = heard`. That call writes no `alias_added`.
 
 ## Safety plane
 

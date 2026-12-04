@@ -2,6 +2,7 @@
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 2 is done. The orchestrator starts it.
 - Revision: 2026-12-02. A new leaf under one resolved parent is written here. A word of two characters can be a constraint ([ADR-0019](../../adr/en/0019-word-coverage.md)).
+- Revision: 2026-12-03. The caveat slot keeps the phrase spelling. A named place that is not the resolved parent's current parent is `not_in_slice` and writes nothing.
 - Sources: word coverage [ADR-0019](../../adr/en/0019-word-coverage.md), the `find` union [ADR-0037](../../adr/en/0037-find-expands-the-set.md), full text in the [schema](../../general/en/schema.md), reply catalog [ADR-0021](../../adr/en/0021-interface-language.md), the place path [ADR-0036](../../adr/en/0036-statements-select-nodes.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -93,7 +94,7 @@ The where-path walks current edges upward: the parent name, then each ancestor t
 | `ru` | `Точного совпадения нет: нет «{слова}». Похожие: {имя}: {путь}.` |
 | `en` | `No exact match: no "{words}". Similar: {name}: {path}.` |
 
-`{слова}` and `{words}` are the unknown words, in phrase order, joined by `", "`. The similar lines repeat once per node.
+`{слова}` and `{words}` are the unknown words in the spelling of the phrase, in phrase order, joined by `", "`. Casefold is only for the match. The similar lines repeat once per node.
 
 | `interface_language` | Retirement trace |
 |---|---|
@@ -161,7 +162,7 @@ Pytest, temporary file, no network. `command_cap` is 5. `synonym_cap` is 4.
 1. The worked fixture. `find` for `красная монтировка` returns both paths, writes no event, and matches the `ru` and `en` lines.
 2. The Milwaukee assert, then `find` for `красная монтировка Milwaukee`, returns only `погреб, дача`.
 3. `find` for `монтировка` with synonym `фомка` returns both crowbars and `фомка`. No synonym is stored. A fifth synonym phrase is ignored.
-4. `find` for `красная монтировка Bosch` returns the caveat and both crowbar paths. The same name with `lookup` true and `assert` writes nothing and is `not_in_slice`.
+4. `find` for `красная монтировка Bosch` returns the caveat and both crowbar paths. The caveat contains `Bosch`. The same name with `lookup` true and `assert` writes nothing and is `not_in_slice`.
 5. `find` for a phrase whose words hit nothing returns `Такой вещи нет.` and `There is no such thing.`
 6. `lookup` true, `assert`, name `красная монтировка`, ancestor name `дача`, predicate `производитель`, value `Milwaukee`. One `statement_set`. The reply starts with `Понял как «красная монтировка».` The edge count stays 1.
 7. Two candidates, or an ancestor name that matches two nodes, is `not_in_slice` and writes nothing. A previous committed command in that call stays.
@@ -169,6 +170,7 @@ Pytest, temporary file, no network. `command_cap` is 5. `synonym_cap` is 4.
 9. A retired node that covers every word, with no active hit and no unknown word, is returned on the Retired row and is not mixed with an active node that missed a word.
 10. `node.kind = person` on `find` drops `synonyms` before the search.
 11. The same message id returns `duplicate` and does not add a row.
+12. Active `корпус` whose parent is `кладовка`, and active place `кабинет`. A `lookup` `locate` of a new `диск` whose parent is `корпус`, with `кабинет` named as that parent's place, is `not_in_slice` and writes no event. It does not open a draft.
 
 ## Safety plane
 

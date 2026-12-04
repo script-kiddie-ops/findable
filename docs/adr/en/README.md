@@ -71,6 +71,7 @@ Numbers stay in one sequence. A number is not restarted inside a group. Each ADR
 | [0039](0039-missing-gate-tool.md) | accepted | A gate tool that cannot be run stops the orchestrator. It does not implement or install that tool. The MCP example is `.cursor/mcp.json.example` |
 | [0040](0040-product-owner-instruction.md) | accepted | The product owner instruction is for that person. An agent does not execute a task from it. It is not a reading packet |
 | [0041](0041-industry-words.md) | accepted | A human list of industry words that are easy to take for a glossary term. The list does not choose the word. It is not a reading packet |
+| [0043](0043-gates-that-join-later.md) | accepted | `import-linter` joins with the first module after `store`, no later than slice 7. `hadolint` joins in slice 9. The other proposed tools stay out |
 
 The Russian mirror of this index is `adr/ru/`. A new number is opened in both languages, and the new ADR is placed in one group in both indexes, in the same change.
 

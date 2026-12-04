@@ -1,6 +1,7 @@
 # Слайс 2. Обычный `assert` и пачка
 
 - Статус: принято, 2026-11-30. Эта приёмка не заполняет `app/`. Исполнитель ждёт, пока слайс 1 будет готов. Запускает его оркестратор.
+- Правка: 2026-12-03. Этот слайс добавляет `inbound_messages` и два внешних ключа, которые слайс 1 не объявлял.
 - Источники: [онтология](../../general/ru/ontology.md) — command, класс и несколько command; [схема](../../general/ru/schema.md) — `statements`, `inbound_messages` и одна транзакция; каталог ответов [ADR-0021](../../adr/ru/0021-interface-language.md); секреты [ADR-0005](../../adr/ru/0005-sensitivity-classes.md); потолок списка [ADR-0006](../../adr/ru/0006-multi-command-hitl.md); значение утверждения остаётся текстом [ADR-0036](../../adr/ru/0036-statements-select-nodes.md).
 - Проверки, когда появится дерево приложения: [ADR-0016](../../adr/ru/0016-agent-workspace.md). Этот файл сканер не добавляет.
 
@@ -133,6 +134,8 @@ Command с `rejected` или `not_in_slice` ничего не пишет для 
 
 К набору слайса 1 добавляются `inbound_messages` и `statements`.
 
+`inbound_messages` совпадает с логической схемой: столбцы, уникальная пара `(chat_id, telegram_message_id)` и внешние ключи на `chats` и `actors`. Та же правка объявляет `FOREIGN KEY` с `correlations.opening_message_id` и с `events.inbound_message_id` на `inbound_messages(id)`. Слайс 1 оставил эти столбцы пустыми и без ссылки. Этот слайс направляет оба на вставленную входящую строку.
+
 `schema_meta` остаётся строкой слайса 1.
 
 На соединении писателя `PRAGMA foreign_keys = ON` и WAL. У `events` остаются триггеры дописывания. Update или delete по `events` обрывается.
@@ -162,7 +165,7 @@ Pytest, временный файл, без сети. Один тестовый 
 4. Новый id сообщения с тем же предикатом и значением `Bosch`. Ожидается второй `statement_set`, по-прежнему одна строка `statements`, значение `Bosch`.
 5. Тот же `telegram_message_id`, что у разобранного вызова. Ожидается `duplicate` и те же числа строк.
 6. Шесть command и пустой список — каждый не пишет ничего.
-7. `personal`, `valid_until`, `find`, `assert` с пустым id и `attach` останавливают на этой command. Предыдущий обычный `assert` того же вызова остаётся зафиксированным. `attach` — `rejected` с `bad_command`. Остальные — `not_in_slice`.
+7. `personal`, `valid_until`, `find`, `assert` с пустым id и `attach` останавливают на этой command. Предыдущий обычный `assert` того же вызова остаётся зафиксированным. `attach` — `rejected` с `bad_command`. Остальные — `not_in_slice`. Слайс 5 отвергает полный timestamp с `bad_validity`.
 8. Предок не над субъектом — `rejected` с `ancestor_not_held` и для этой command ничего не пишет.
 9. Update и delete по `events` обрываются.
 

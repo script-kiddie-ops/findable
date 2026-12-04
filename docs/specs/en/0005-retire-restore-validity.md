@@ -1,6 +1,7 @@
 # Slice 5. Retire, restore, and validity
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 4 is done. The orchestrator starts it.
+- Revision: 2026-12-04. `expire_due(now)` writes its notice and its `retire_children` question in `ru`. Slice 9 passes the household `interface_language`.
 - Sources: the box walk in the [ontology](../../general/en/ontology.md), one transaction in the [schema](../../general/en/schema.md), the scheduler [ADR-0007](../../adr/en/0007-outbox-and-scheduler.md), the household time zone [ADR-0018](../../adr/en/0018-replies-and-router-boundary.md), reply catalog [ADR-0021](../../adr/en/0021-interface-language.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -83,6 +84,8 @@ The notice is an `outbox` row `notify`, with no draft note. It replies to the op
 | `en` | `The time is up: "{predicate}" on "{name}" no longer holds.` |
 
 There is no chat sentence when the opening message is unknown. The events are still written.
+
+`expire_due(now)` has no language argument. This slice does not read the settings file, and `chats` has no language column. The notice and the `retire_children` question it opens use `ru`, the initial `interface_language`. Slice 9 reads that setting and passes it into the scheduler.
 
 On `find`, the retirement trace from slice 3 fills `{след}` / `{trace}` with `вместе с «{причина}»` / `with "{cause}"` when `cause_event_id` points at another node's `node_retired`. Otherwise that slot stays empty. `{кто}` / `{who}` and `{когда}` / `{when}` stay the retiring event's actor `display_name` and `recorded_at`.
 

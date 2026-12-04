@@ -74,5 +74,6 @@
 | [adr/en/0003-deterministic-pipeline.md](../../adr/en/0003-deterministic-pipeline.md) | slice-8 |
 | [adr/en/0007-outbox-and-scheduler.md](../../adr/en/0007-outbox-and-scheduler.md) | slice-5, slice-7 |
 | [adr/en/0042-outbox-retry-limit.md](../../adr/en/0042-outbox-retry-limit.md) | plan-revision, slice-7, slice-9 |
+| [adr/en/0043-gates-that-join-later.md](../../adr/en/0043-gates-that-join-later.md) | slice-6, slice-7, slice-8, slice-9 |
 | [general/en/orchestrator.md](../en/orchestrator.md) | orchestrator |
 | [specs/en/README.md](../../specs/en/README.md) | orchestrator |

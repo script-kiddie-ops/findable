@@ -2,6 +2,7 @@
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 7 is done. The orchestrator starts it.
 - Revision: 2026-12-02. A failed read, an unreachable routing AI model, `over_cap`, and an empty list each write an outbox sentence. This slice reads `writes_event` and `in_router_schema`.
+- Revision: 2026-12-03. A new module in this slice joins the `import-linter` contract ([ADR-0043](../../adr/en/0043-gates-that-join-later.md)).
 - Sources: the straight pipeline [ADR-0003](../../adr/en/0003-deterministic-pipeline.md), the router boundary [ADR-0018](../../adr/en/0018-replies-and-router-boundary.md), the system-text sentence in [ADR-0019](../../adr/en/0019-word-coverage.md), `cancel` in the schema [ADR-0023](../../adr/en/0023-cancel-command.md), the preference [ADR-0025](../../adr/en/0025-routing-model-preference.md), query synonyms [ADR-0037](../../adr/en/0037-find-expands-the-set.md), the command list in the [ontology](../../general/en/ontology.md), the command object in the [schema](../../general/en/schema.md), the client line in the [stack](../../general/en/stack.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -96,4 +97,4 @@ Pytest, temporary file, local stand-in, no external host. `command_cap` is 5. Th
 
 ## Safety plane
 
-When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model.
+When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model. A module this slice adds joins the `import-linter` contract in [ADR-0043](../../adr/en/0043-gates-that-join-later.md). `hadolint` is not in this command.

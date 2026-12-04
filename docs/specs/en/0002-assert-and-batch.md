@@ -1,6 +1,7 @@
 # Slice 2. Ordinary `assert` and a batch
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 1 is done. The orchestrator starts it.
+- Revision: 2026-12-03. This slice adds `inbound_messages` and the two foreign keys slice 1 left off.
 - Sources: [ontology](../../general/en/ontology.md) commands, sensitivity, and several commands; [schema](../../general/en/schema.md) `statements`, `inbound_messages`, and one transaction; reply catalog [ADR-0021](../../adr/en/0021-interface-language.md); secrets [ADR-0005](../../adr/en/0005-sensitivity-classes.md); the list cap [ADR-0006](../../adr/en/0006-multi-command-hitl.md); a statement stays text [ADR-0036](../../adr/en/0036-statements-select-nodes.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -133,6 +134,8 @@ The single SQL script gains the tables this slice writes. Later slices edit that
 
 Tables added to the slice-1 set: `inbound_messages`, `statements`.
 
+`inbound_messages` matches the logical schema: its columns, the unique pair `(chat_id, telegram_message_id)`, and foreign keys to `chats` and `actors`. The same edit declares `FOREIGN KEY` from `correlations.opening_message_id` and from `events.inbound_message_id` to `inbound_messages(id)`. Slice 1 left those columns nullable and without the reference. This slice points both at the inbound row it inserted.
+
 `schema_meta` stays the slice-1 row.
 
 `PRAGMA foreign_keys = ON` and WAL on the writer connection. `events` keeps the append-only triggers. An update or a delete of `events` aborts.
@@ -162,7 +165,7 @@ Pytest, temporary file, no network. One test module may open the file, apply the
 4. A new message id with the same predicate and value `Bosch`. Expect a second `statement_set`, still one `statements` row, value `Bosch`.
 5. The same `telegram_message_id` as the worked call. Expect `duplicate` and the same row counts.
 6. Six commands, and an empty list, each write nothing.
-7. `personal`, `valid_until`, `find`, `assert` with a null id, and `attach` stop at that command. A previous ordinary `assert` in that call stays committed. `attach` is `rejected` with `bad_command`. The others are `not_in_slice`.
+7. `personal`, `valid_until`, `find`, `assert` with a null id, and `attach` stop at that command. A previous ordinary `assert` in that call stays committed. `attach` is `rejected` with `bad_command`. The others are `not_in_slice`. Slice 5 rejects a full timestamp with `bad_validity`.
 8. An ancestor that is not above the subject is `rejected` with `ancestor_not_held` and writes nothing for that command.
 9. Update and delete on `events` abort.
 

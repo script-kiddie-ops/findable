@@ -2,6 +2,7 @@
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The orchestrator starts the executor.
 - Revision: 2026-12-02. This slice creates and seeds the five `catalog_*` tables and does not read them.
+- Revision: 2026-12-03. The script does not create `inbound_messages` and does not declare references to it.
 - Sources: [ontology](../../general/en/ontology.md) walk 2 and judgments 3 and 4, [schema](../../general/en/schema.md), reply catalog [ADR-0021](../../adr/en/0021-interface-language.md), one relation [ADR-0028](../../adr/en/0028-one-placed-in.md), one writer in the [stack](../../general/en/stack.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -115,7 +116,9 @@ Worked example, stored names `саморезы`, `тумбочка`, `прихо
 
 The single SQL script gains the tables this slice writes. Later slices edit that same script. This slice does not load `sqlite-vec` and does not create FTS or vector tables.
 
-Tables: `schema_meta`, `actors`, `chats`, `correlations`, `events`, `nodes`, `node_aliases`, `edges`, `closure`, and the five catalog tables `catalog_commands`, `catalog_node_kinds`, `catalog_relations`, `catalog_event_types`, `catalog_sensitivity`.
+Tables: `schema_meta`, `actors`, `chats`, `correlations`, `events`, `nodes`, `node_aliases`, `edges`, `closure`, and the five catalog tables `catalog_commands`, `catalog_node_kinds`, `catalog_relations`, `catalog_event_types`, `catalog_sensitivity`. There is no `inbound_messages`.
+
+`correlations.opening_message_id` and `events.inbound_message_id` are nullable integer columns. This slice leaves both null. The script does not declare `REFERENCES` or a `FOREIGN KEY` from either column to `inbound_messages`. SQLite cannot reference a table this script does not create. The logical schema still has those references. Slice 2 adds the table to this same script and then the references.
 
 `schema_meta` is one row, column `ontology_revision` only, value `2026-11-23`. Embedding columns are not in this slice's script. Slice 6 adds them on a new file.
 
@@ -131,7 +134,7 @@ Column names and the row-shape checks are the schema's. `sensitivity` accepts on
 
 - Calling Telegram, the network, or an AI model from this slice's tests or from `apply_locate`.
 - Storing utterance text, a secret, or a token.
-- Writing `outbox`, `drafts`, `inbound_messages`, `statements`.
+- Writing `outbox`, `drafts`, `inbound_messages`, `statements`. Creating the table `inbound_messages`.
 - Loading allowed codes from a catalog table. The lists in code are the closed types. The seed is for the later read in slice 8.
 - Deleting or updating `events`, including to represent "already there".
 - Collapsing two nodes because the canonical name matches.

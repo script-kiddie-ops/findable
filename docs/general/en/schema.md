@@ -474,7 +474,7 @@ A notify instruction, committed with the event or the refusal. There is no colum
 |---|---|---|
 | `PRIMARY KEY` | `id` | |
 | `FOREIGN KEY` | `chat_id` → `chats.id` | |
-| `FOREIGN KEY` | `draft_id` → `drafts.id` | |
+| `invariant` | `draft_id` | The script does not declare `REFERENCES`. SQLite cannot declare both ends of the cycle with `drafts.current_outbox_id` in one script. The application still stores the draft id |
 | `UNIQUE` | `chat_id`, `sent_telegram_message_id` where the sent identifier is set | One accepted send is not recorded twice. Null `sent_telegram_message_id` values do not occupy each other |
 | `CHECK` | `kind` | `notify` |
 

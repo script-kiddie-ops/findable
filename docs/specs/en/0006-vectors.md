@@ -1,6 +1,8 @@
 # Slice 6. Vectors
 
 - Status: accepted, 2026-11-30. This acceptance does not fill `app/`. The executor waits until slice 5 is done. The orchestrator starts it.
+- Revision: 2026-12-03. This slice adds `import-linter` with the `embeddings` module ([ADR-0043](../../adr/en/0043-gates-that-join-later.md)).
+- Revision: 2026-12-04. The `vec0` embedding columns use cosine distance.
 - Sources: derived indexes [ADR-0002](../../adr/en/0002-sqlite-system-of-record.md), the stack [ADR-0015](../../adr/en/0015-runtime-and-stack.md), word coverage [ADR-0019](../../adr/en/0019-word-coverage.md), thresholds [ADR-0022](../../adr/en/0022-similarity-thresholds-later.md), the `find` union [ADR-0037](../../adr/en/0037-find-expands-the-set.md), vector tables in the [schema](../../general/en/schema.md), `rrf_k` in the [settings catalog](../../general/en/settings.md).
 - Checks, once the application tree exists: [ADR-0016](../../adr/en/0016-agent-workspace.md). This file adds no scanner.
 
@@ -48,7 +50,7 @@ Four lists, each containing only nodes already in the slice-3 union:
 
 A node's score on a list is `1 / (rrf_k + rank)` when it appears, and 0 when it does not. Rank starts at 1. The node-pass score is list 1 plus list 2. The statement-pass score is list 3 plus list 4. The order score is the sum of the two passes.
 
-The reply lists the union by that score descending, then `nodes.id` ascending. Rank does not drop a node in the union. On a write, rank still does not add a node. Cosine sorts these lists. No cosine value is a cutoff.
+The reply lists the union by that score descending, then `nodes.id` ascending. Rank does not drop a node in the union. On a write, rank still does not add a node. Cosine sorts these lists. The `vec0` embedding columns declare cosine distance, so `ORDER BY distance` is higher cosine first. No cosine value is a cutoff.
 
 ## Worked example
 
@@ -95,4 +97,4 @@ Pytest, temporary file, no network. The stand-in above. `rrf_k` 60. `embedding_a
 
 ## Safety plane
 
-When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model.
+When this slice is implemented in the application tree, the change is not done until the local command from ADR-0016 has run: `ruff`, `mypy` strict, `pytest` on a temporary database, `bandit` at medium, `gitleaks` with `--redact`, local Semgrep `p/python`, and Snyk on that tree. This repository of project documentation does not grow a second scanner. The command does not need a token, Telegram, or a live AI model. This slice adds the `embeddings` module, so it adds `import-linter` and the contract in [ADR-0043](../../adr/en/0043-gates-that-join-later.md). `hadolint` is not in this command.
